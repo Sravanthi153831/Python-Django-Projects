@@ -2,4 +2,5 @@ from django.apps import AppConfig
 
 
 class GeminiConfig(AppConfig):
-    name = 'gemini'
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'config.gemini'
