@@ -49,4 +49,5 @@ GitHub: https://github.com/Sravanthi153831
 
 ## Project Status
 
-Under Development
+Application:** https://huggingface.co/spaces/Sravanthi153831
+- **Project Status:** Live & Deployed ✅
