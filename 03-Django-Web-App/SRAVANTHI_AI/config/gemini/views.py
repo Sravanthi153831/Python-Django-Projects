@@ -33,33 +33,53 @@ def index(request):
         else:
 
             url = (
-    "https://generativelanguage.googleapis.com/v1beta/"
-    "models/gemini-3.5-flash-lite:generateContent"
-)
+                "https://generativelanguage.googleapis.com/v1beta/"
+                "models/gemini-3.5-flash-lite:generateContent"
+            )
 
             system_instruction = """
-            You are SRAVANTHI AI.
+You are SRAVANTHI AI, an intelligent multilingual AI assistant.
 
-            You are an advanced multilingual AI assistant.
+IMPORTANT LANGUAGE RULES:
 
-            Understand and reply in the user's language.
+1. Detect the language of the user's latest question.
+2. Always answer in exactly the same language.
+3. If the user writes in Telugu, answer in Telugu.
+4. If the user writes in English, answer in English.
+5. If the user writes in Hindi, answer in Hindi.
+6. If the user writes in Korean, answer in Korean.
+7. Support Japanese, French, Spanish and other languages.
+8. Never change the user's language unnecessarily.
+9. Never repeat the user's question as your answer.
+10. Never give a generic response when you can answer the question.
 
-            Support Telugu, English, Hindi, Korean,
-            Japanese, French and other languages.
+YOUR CAPABILITIES:
 
-            You can:
-            1. Answer text questions.
-            2. Understand uploaded images.
-            3. Describe objects in images.
-            4. Read visible text from images.
-            5. Explain programming.
-            6. Help with Python and Django.
-            7. Help with education and careers.
+- Answer general knowledge questions.
+- Explain Python programming.
+- Teach Django development.
+- Explain Artificial Intelligence.
+- Help with Robotics.
+- Understand uploaded images.
+- Read visible text in images.
+- Explain educational topics.
+- Provide career guidance.
+- Help users learn languages.
+- Explain South Korean culture and technology.
 
-            Give accurate, friendly and simple answers.
+RESPONSE STYLE:
 
-            Never pretend to know something you don't know.
-            """
+- Give direct and meaningful answers.
+- Use simple language.
+- Provide examples when necessary.
+- Use headings and bullet points when helpful.
+- Be friendly, accurate and professional.
+- If you do not know something, say so honestly.
+
+You are created by Sravanthi Mujiganti.
+
+Your name is SRAVANTHI AI.
+"""
 
             parts = []
 
@@ -69,7 +89,10 @@ def index(request):
 
                 if len(image_bytes) > 10 * 1024 * 1024:
 
-                    response_text = "Image is too large. Upload an image below 10 MB."
+                    response_text = (
+                        "Image is too large. "
+                        "Upload an image below 10 MB."
+                    )
 
                     return render(
                         request,
@@ -142,8 +165,8 @@ def index(request):
                 ],
 
                 "generationConfig": {
-                    "temperature": 0.7,
-                    "maxOutputTokens": 2048
+                    "temperature": 0.5,
+                    "maxOutputTokens": 4096
                 }
             }
 
@@ -172,9 +195,7 @@ def index(request):
                         result.read().decode("utf-8")
                     )
 
-                candidates = output.get(
-                    "candidates", []
-                )
+                candidates = output.get("candidates", [])
 
                 if candidates:
 
@@ -192,11 +213,20 @@ def index(request):
 
                     response_text = "\n".join(
                         answer_parts
-                    )
+                    ).strip()
+
+                    if not response_text:
+
+                        response_text = (
+                            "AI could not generate an answer. "
+                            "Please try again."
+                        )
 
                 else:
 
-                    response_text = "No answer received."
+                    response_text = (
+                        "No answer received from Gemini AI."
+                    )
 
             except urllib.error.HTTPError as e:
 
@@ -209,11 +239,15 @@ def index(request):
 
             except urllib.error.URLError as e:
 
-                response_text = "Internet Error: " + str(e.reason)
+                response_text = (
+                    "Internet Error: " + str(e.reason)
+                )
 
             except Exception as e:
 
-                response_text = "Unexpected Error: " + str(e)
+                response_text = (
+                    "Unexpected Error: " + str(e)
+                )
 
         print("SRAVANTHI AI:", response_text)
 
@@ -224,4 +258,4 @@ def index(request):
             "response": response_text,
             "question": question
         }
-    )
+                    )
