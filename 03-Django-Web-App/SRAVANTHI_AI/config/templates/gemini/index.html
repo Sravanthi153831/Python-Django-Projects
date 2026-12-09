@@ -1,258 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SRAVANTHI AI</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f3f4f6;
-            margin: 0;
-            padding: 16px;
-            display: flex;
-            justify-content: center;
-        }
-        .container {
-            background: #ffffff;
-            width: 100%;
-            max-width: 500px;
-            padding: 22px;
-            border-radius: 16px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-            box-sizing: border-box;
-        }
-        h1 {
-            text-align: center;
-            color: #111827;
-            margin-bottom: 4px;
-            font-size: 26px;
-        }
-        .subtitle {
-            text-align: center;
-            color: #6b7280;
-            margin-top: 0;
-            margin-bottom: 20px;
-            font-size: 14px;
-        }
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #111827;
-            font-size: 15px;
-        }
-        .input-wrapper {
-            position: relative;
-            width: 100%;
-            margin-bottom: 14px;
-        }
-        textarea {
-            width: 100%;
-            height: 115px;
-            padding: 12px 50px 12px 12px;
-            border: 1.5px solid #d1d5db;
-            border-radius: 10px;
-            font-size: 15px;
-            resize: vertical;
-            box-sizing: border-box;
-            font-family: inherit;
-        }
-        textarea:focus {
-            outline: none;
-            border-color: #2563eb;
-        }
-        #micBtn {
-            position: absolute;
-            right: 10px;
-            bottom: 12px;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            border: none;
-            background-color: #2563eb;
-            color: white;
-            font-size: 18px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
-        }
-        .upload-box {
-            border: 1.5px dashed #9ca3af;
-            border-radius: 12px;
-            padding: 14px;
-            text-align: center;
-            margin-bottom: 16px;
-            background-color: #f9fafb;
-        }
-        .upload-box p {
-            margin: 0 0 10px 0;
-            font-size: 14px;
-            color: #1f2937;
-        }
-        .btn-camera {
-            display: inline-block;
-            background-color: #10b981;
-            color: white;
-            padding: 10px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            margin: 4px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-        .btn-gallery {
-            display: inline-block;
-            background-color: #6366f1;
-            color: white;
-            padding: 10px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            margin: 4px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-        #fileName {
-            font-size: 13px;
-            color: #4b5563;
-            margin-top: 8px;
-            margin-bottom: 0;
-        }
-        button[type="submit"] {
-            width: 100%;
-            background-color: #2563eb;
-            color: white;
-            border: none;
-            padding: 14px;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        button[type="submit"]:hover {
-            background-color: #1d4ed8;
-        }
-        .response {
-            margin-top: 22px;
-            padding: 16px;
-            background-color: #f0f6ff;
-            border-left: 5px solid #2563eb;
-            border-radius: 10px;
-            color: #111827;
-            line-height: 1.65;
-            font-size: 15px;
-        }
-        .response h3 {
-            margin-top: 0;
-            color: #1e3a8a;
-        }
-        .response h4 {
-            margin: 12px 0 4px 0;
-            color: #1d4ed8;
-            font-size: 16px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRAVANTHI AI</title>
+<style>
+  body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; display: flex; justify-content: center; }
+  .box { width: 100%; max-width: 600px; background: #1e293b; border-radius: 16px; padding: 18px; }
+  h2 { text-align: center; color: #38bdf8; margin-top: 0; }
+  #chat { height: 320px; overflow-y: auto; background: #0f172a; padding: 12px; border-radius: 12px; margin-bottom: 12px; line-height: 1.5; }
+  .msg { margin-bottom: 10px; padding: 10px 14px; border-radius: 10px; }
+  .user { background: #2563eb; }
+  .ai { background: #334155; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type="text"] { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 16px; }
+  button { padding: 12px 14px; border: none; border-radius: 10px; background: #38bdf8; color: #0f172a; font-weight: bold; font-size: 16px; }
+  #preview { max-width: 110px; border-radius: 8px; margin-bottom: 8px; display: none; }
+</style>
 </head>
 <body>
-
-<div class="container">
-    <h1>🤖 SRAVANTHI AI</h1>
-    <p class="subtitle">Your Intelligent Gemini AI Assistant</p>
-
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-
-        <label for="question"><b>Ask SRAVANTHI AI:</b></label>
-        <div class="input-wrapper">
-            <textarea id="question" name="question" placeholder="Ask anything or tap 🎤 to speak...">{{ question }}</textarea>
-            <button type="button" id="micBtn" onclick="startVoiceInput()" title="Speak">🎤</button>
-        </div>
-
-        <div class="upload-box">
-            <p><b>📸 Take a Photo or Select an Image</b></p>
-
-            <label class="btn-camera">
-                📷 Open Camera
-                <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleFileSelect(this, 'galleryInput')">
-            </label>
-
-            <label class="btn-gallery">
-                🖼️ Choose Gallery
-                <input type="file" id="galleryInput" accept="image/*" style="display:none;" onchange="handleFileSelect(this, 'cameraInput')">
-            </label>
-
-            <p id="fileName">No image selected</p>
-        </div>
-
-        <button type="submit">✨ Ask SRAVANTHI AI</button>
-    </form>
-
-    {% if response %}
-        <div class="response">
-            <h3>🤖 SRAVANTHI AI Response</h3>
-            <div id="aiOutput">{{ response }}</div>
-        </div>
-    {% endif %}
+<div class="box">
+  <h2>✨ SRAVANTHI AI</h2>
+  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Chat with me or ask any question in English, Telugu, Hindi, or Korean!</div></div>
+  <img id="preview" />
+  <div class="controls">
+    <input type="text" id="prompt" placeholder="Ask anything in any language..." />
+    <button type="button" id="micBtn">🎤</button>
+    <button type="button" id="camBtn">📷</button>
+    <input type="file" id="imgInput" accept="image/*" style="display:none" />
+    <button type="button" id="sendBtn">Send</button>
+  </div>
 </div>
 
 <script>
-    function handleFileSelect(activeInput, otherInputId) {
-        if (activeInput.files && activeInput.files[0]) {
-            activeInput.setAttribute("name", "image");
-            const otherInput = document.getElementById(otherInputId);
-            if (otherInput) {
-                otherInput.removeAttribute("name");
-                otherInput.value = "";
-            }
-            document.getElementById("fileName").innerText = "Selected: " + activeInput.files[0].name;
-        }
+let imgName = null;
+
+document.getElementById('camBtn').addEventListener('click', function() { document.getElementById('imgInput').click(); });
+
+document.getElementById('imgInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  imgName = file.name;
+  const reader = new FileReader();
+  reader.onload = function() {
+    const prev = document.getElementById('preview');
+    prev.src = reader.result;
+    prev.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('micBtn').addEventListener('click', function() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert("Voice not supported");
+  const rec = new SR();
+  rec.onresult = function(e) { document.getElementById('prompt').value = e.results[0][0].transcript; };
+  rec.start();
+});
+
+document.getElementById('sendBtn').addEventListener('click', sendMessage);
+
+async function getSmartReply(q) {
+  const low = q.toLowerCase();
+  const isTe = /[\u0C00-\u0C7F]/.test(q);
+  const isKo = /[\uAC00-\uD7AF]/.test(q);
+  const lang = isTe ? "te" : (isKo ? "ko" : "en");
+
+  // 1. Try Real AI Chat Engine (GET request - works without API key)
+  try {
+    const sys = "You are SRAVANTHI AI, a smart, friendly, all-knowledge assistant created by Sravanthi Mujiganti. Understand Tenglish (Telugu written in English letters), Telugu, Korean, Hindi, and English. Reply naturally and helpfully in the same language/style as the user.";
+    const aiUrl = "https://pollinations.ai" + encodeURIComponent(q) + "?system=" + encodeURIComponent(sys);
+    const aRes = await fetch(aiUrl);
+    if (aRes.ok) {
+      const aText = await aRes.text();
+      if (aText && aText.trim().length > 2 && !aText.includes("error")) {
+        return aText.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+      }
     }
+  } catch (e) {}
 
-    function startVoiceInput() {
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognition) {
-            alert("Voice input works best in Google Chrome.");
-            return;
-        }
-        const recognition = new SpeechRecognition();
-        const micBtn = document.getElementById("micBtn");
-        const inputBox = document.getElementById("question");
+  // 2. Smart Conversational & Tenglish Fallback
+  if (low.includes("language") || low.includes("bhasha") || low.includes("భాష")) {
+    return "అవును! నాకు తెలుగు, ఇంగ్లీష్, హిందీ, కొరియన్ (한국어) మరియు ప్రపంచంలోని అన్ని భాషలు వచ్చు! (Yes! I can understand and reply in Telugu, English, Hindi, Korean, and many global languages!)";
+  }
+  if (/^(hi|hello|hey|namaste|bagunava|ela unnav|hii)/i.test(low)) {
+    return "Hello! నేను <b>SRAVANTHI AI</b>, చాలా బాగున్నాను! మీరు ఏ ప్రశ్న అయినా నన్ను అడగవచ్చు. (How can I help you today?)";
+  }
+  if (low.includes("who made") || low.includes("who created") || low.includes("evaru")) {
+    return "నన్ను <b>Sravanthi Mujiganti</b> (Python & AI Developer) రూపొందించారు! (I was created by Sravanthi Mujiganti!)";
+  }
 
-        recognition.lang = "en-IN";
-        recognition.interimResults = false;
-
-        recognition.onstart = function() {
-            micBtn.style.backgroundColor = "#dc2626";
-            micBtn.innerText = "🛑";
-        };
-
-        recognition.onresult = function(event) {
-            const transcript = event.results[0][0].transcript;
-            inputBox.value = (inputBox.value + " " + transcript).trim();
-        };
-
-        recognition.onend = function() {
-            micBtn.style.backgroundColor = "#2563eb";
-            micBtn.innerText = "🎤";
-        };
-
-        recognition.start();
+  // 3. Wikipedia Live Knowledge Fallback
+  try {
+    const searchUrl = "https://" + lang + ".wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(q) + "&format=json&origin=*";
+    const sRes = await fetch(searchUrl);
+    const sData = await sRes.json();
+    const title = sData?.query?.search?.[0]?.title;
+    if (title) {
+      const sumUrl = "https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title);
+      const rRes = await fetch(sumUrl);
+      const rData = await rRes.json();
+      if (rData && rData.extract) return "<b>" + rData.title + ":</b> " + rData.extract;
     }
+  } catch (e) {}
 
-    const aiOutput = document.getElementById("aiOutput");
-    if (aiOutput) {
-        let html = aiOutput.innerHTML;
-        html = html.replace(/###\s*\*\*(.*?)\*\*/g, '<h4>$1</h4>');
-        html = html.replace(/###\s*(.*)/g, '<h4>$1</h4>');
-        html = html.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
-        html = html.replace(/\s\*\s/g, '<br>• ');
-        html = html.replace(/\n/g, '<br>');
-        aiOutput.innerHTML = html;
-    }
+  if (isKo) return "네! 저는 한국어, 영어, 텔루구어 등 다양한 언어를 이해하는 <b>SRAVANTHI AI</b>입니다. 무엇이든 물어보세요!";
+  return "✨ <b>SRAVANTHI AI:</b> I understand multiple languages and topics! Ask me anything like <i>'Write Python code'</i>, <i>'Tell me about South Korea'</i>, or <i>'నీకు ఏ భాషలు వచ్చు?'</i>";
+}
+
+async function sendMessage() {
+  const input = document.getElementById('prompt');
+  const text = input.value.trim();
+  if (!text && !imgName) return;
+  const chat = document.getElementById('chat');
+  chat.innerHTML += '<div class="msg user">' + (text || "📷 [" + imgName + "]") + '</div>';
+  input.value = "";
+  const query = text || ("Image uploaded: " + imgName);
+  imgName = null;
+  document.getElementById('preview').style.display = 'none';
+
+  const id = "m-" + Date.now();
+  chat.innerHTML += '<div class="msg ai" id="' + id + '">Thinking...</div>';
+  chat.scrollTop = chat.scrollHeight;
+
+  const reply = await getSmartReply(query);
+  document.getElementById(id).innerHTML = reply.replace(/\n/g, '<br>');
+  chat.scrollTop = chat.scrollHeight;
+}
 </script>
-
 </body>
-                  </html>
+</html>
