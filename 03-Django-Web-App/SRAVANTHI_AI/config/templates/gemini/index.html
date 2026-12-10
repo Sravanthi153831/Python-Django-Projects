@@ -5,26 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SRAVANTHI AI</title>
 <style>
-  body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; display: flex; justify-content: center; }
-  .box { width: 100%; max-width: 600px; background: #1e293b; border-radius: 16px; padding: 18px; }
-  h2 { text-align: center; color: #38bdf8; margin-top: 0; }
-  #chat { height: 320px; overflow-y: auto; background: #0f172a; padding: 12px; border-radius: 12px; margin-bottom: 12px; line-height: 1.5; }
-  .msg { margin-bottom: 10px; padding: 10px 14px; border-radius: 10px; }
+  body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; display: flex; justify-content: center; }
+  .box { width: 100%; max-width: 620px; background: #1e293b; border-radius: 16px; padding: 16px; }
+  h2 { text-align: center; color: #38bdf8; margin: 0 0 10px 0; }
+  #chat { height: 340px; overflow-y: auto; background: #0f172a; padding: 12px; border-radius: 12px; margin-bottom: 10px; line-height: 1.55; }
+  .msg { margin-bottom: 10px; padding: 10px 14px; border-radius: 10px; word-wrap: break-word; }
   .user { background: #2563eb; }
   .ai { background: #334155; }
-  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-  input[type="text"] { flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 16px; }
-  button { padding: 12px 14px; border: none; border-radius: 10px; background: #38bdf8; color: #0f172a; font-weight: bold; font-size: 16px; }
+  .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  input[type="text"] { flex: 1; min-width: 160px; padding: 12px; border-radius: 10px; border: none; font-size: 15px; }
+  select, button { padding: 11px 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; }
+  select { background: #334155; color: #f8fafc; }
+  button { background: #38bdf8; color: #0f172a; cursor: pointer; }
   #preview { max-width: 110px; border-radius: 8px; margin-bottom: 8px; display: none; }
 </style>
 </head>
 <body>
 <div class="box">
   <h2>✨ SRAVANTHI AI</h2>
-  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Ask me anything in English, Telugu, Hindi, or Korean!</div></div>
+  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Ask me anything by text, voice 🎤, or any photo 📷 — Coding (Python/Java), Live World News, or any Language!</div></div>
   <img id="preview" />
   <div class="controls">
-    <input type="text" id="prompt" placeholder="Ask anything in any language..." />
+    <select id="voiceLang" title="Voice Language">
+      <option value="te-IN">తెలుగు 🎤</option>
+      <option value="en-US" selected>English 🎤</option>
+      <option value="ko-KR">한국어 🎤</option>
+      <option value="hi-IN">हिन्दी 🎤</option>
+    </select>
+    <input type="text" id="prompt" placeholder="Ask Python, Java, News, or anything..." />
     <button type="button" id="micBtn">🎤</button>
     <button type="button" id="camBtn">📷</button>
     <input type="file" id="imgInput" accept="image/*" style="display:none" />
@@ -33,56 +41,96 @@
 </div>
 
 <script>
-let imgName = null;
+let imgData = null;
 
-document.getElementById('camBtn').addEventListener('click', function() { document.getElementById('imgInput').click(); });
+document.getElementById('camBtn').addEventListener('click', () => document.getElementById('imgInput').click());
 
 document.getElementById('imgInput').addEventListener('change', function(e) {
   const file = e.target.files[0];
   if (!file) return;
-  imgName = file.name;
   const reader = new FileReader();
   reader.onload = function() {
-    const prev = document.getElementById('preview');
-    prev.src = reader.result;
-    prev.style.display = 'block';
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 512 / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      imgData = canvas.toDataURL('image/jpeg', 0.75);
+      const prev = document.getElementById('preview');
+      prev.src = imgData;
+      prev.style.display = 'block';
+    };
+    img.src = reader.result;
   };
   reader.readAsDataURL(file);
 });
 
 document.getElementById('micBtn').addEventListener('click', function() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return alert("Voice not supported");
+  if (!SR) return alert("Voice recognition not supported in this browser.");
   const rec = new SR();
-  rec.onresult = function(e) { document.getElementById('prompt').value = e.results[0][0].transcript; };
+  rec.lang = document.getElementById('voiceLang').value;
+  rec.onresult = function(e) {
+    document.getElementById('prompt').value = e.results[0][0].transcript;
+    sendMessage();
+  };
   rec.start();
 });
 
 document.getElementById('sendBtn').addEventListener('click', sendMessage);
 
-async function askBrain(q) {
+async function askFullAI(q, base64Img) {
   const isTe = /[\u0C00-\u0C7F]/.test(q);
   const isKo = /[\uAC00-\uD7AF]/.test(q);
-  const lang = isTe ? "te" : (isKo ? "ko" : "en");
   const now = new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' });
 
-  // 1. Primary Real LLM Brain (Answers ANY question naturally like ChatGPT/Gemini)
+  let langInstruction = "Understand English, Tenglish, Telugu, Korean, Hindi, and all world languages. Reply clearly in the exact same language as the user.";
+  if (isTe) langInstruction = "CRITICAL: Reply ONLY in natural Telugu script (తెలుగు అక్షరాలలో మాత్రమే సమాధానం ఇవ్వండి).";
+  if (isKo) langInstruction = "CRITICAL: Reply ONLY in natural Korean (한국어로만 대답하세요).";
+
+  const sysPrompt = "You are SRAVANTHI AI, an advanced all-knowledge multimodal assistant created by Sravanthi Mujiganti. Current Date & Time: " + now + ". You are an expert in Python, Java, coding, robotics, world affairs, and analyzing any uploaded image accurately. " + langInstruction;
+
+  // 1. Primary Multimodal AI (Handles Text, Vision Images, Coding & General Knowledge)
   try {
-    const sys = "You are SRAVANTHI AI created by Sravanthi Mujiganti. Current date/time: " + now + ". Answer ANY question accurately, naturally, and concisely in the exact same language as the user (Telugu, Korean, English, Hindi, or Tenglish).";
-    const endpoint = "https://text." + "pollinations.ai/" + encodeURIComponent(q) + "?system=" + encodeURIComponent(sys);
-    const res = await fetch(endpoint);
+    const userContent = base64Img
+      ? [{ type: "text", text: q || "Analyze and describe this image in detail." }, { type: "image_url", image_url: { url: base64Img } }]
+      : q;
+
+    const res = await fetch("https://text." + "pollinations.ai/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "openai",
+        messages: [
+          { role: "system", content: sysPrompt },
+          { role: "user", content: userContent }
+        ]
+      })
+    });
     if (res.ok) {
       const txt = await res.text();
-      if (txt && txt.trim().length > 1 && !txt.toLowerCase().includes("error")) {
-        return txt.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
-      }
+      if (txt && txt.trim().length > 1 && !txt.toLowerCase().includes("error")) return txt;
     }
   } catch (e) {}
 
-  // 2. Automatic Wikipedia Backup (If LLM server is busy)
-  const clean = q.replace(/ఎప్పుడూ|ఎప్పుడు|పుట్టిన రోజు|పుట్టిన తేదీ|పుట్టినరోజు|గురించి|చెప్పు|ఏమిటి|ఎవరు|\?/g, "").trim() || q;
+  // 2. GET Backup for Text
+  if (!base64Img) {
+    try {
+      const url = "https://text." + "pollinations.ai/" + encodeURIComponent(q) + "?system=" + encodeURIComponent(sysPrompt);
+      const r2 = await fetch(url);
+      if (r2.ok) {
+        const t2 = await r2.text();
+        if (t2 && t2.trim().length > 1) return t2;
+      }
+    } catch (e) {}
+  }
+
+  // 3. Live World News / Current Events (Wikipedia Live API)
+  const lang = isTe ? "te" : (isKo ? "ko" : "en");
   try {
-    const sRes = await fetch("https://" + lang + ".wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(clean) + "&format=json&origin=*");
+    const sRes = await fetch("https://" + lang + ".wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(q) + "&format=json&origin=*");
     const sData = await sRes.json();
     const title = sData?.query?.search?.[0]?.title;
     if (title) {
@@ -92,28 +140,39 @@ async function askBrain(q) {
     }
   } catch (e) {}
 
-  return "Hello! I am <b>SRAVANTHI AI</b>. Please ask your question again when network is active! ✨";
+  return base64Img
+    ? "📷 Image uploaded! Please try again in a moment when the vision server responds."
+    : (isTe ? "హాయ్! 😊 మీ ప్రశ్నను మళ్ళీ అడగండి, నేను సిద్ధంగా ఉన్నాను!" : "Hello! I am <b>SRAVANTHI AI</b>. Ask me anything! ✨");
 }
 
 async function sendMessage() {
   const input = document.getElementById('prompt');
   const text = input.value.trim();
-  if (!text && !imgName) return;
+  const currentImg = imgData;
+  if (!text && !currentImg) return;
+
   const chat = document.getElementById('chat');
-  chat.innerHTML += '<div class="msg user">' + (text || "📷 [" + imgName + "]") + '</div>';
+  let userHtml = "";
+  if (currentImg) userHtml += '<img src="' + currentImg + '" style="max-width:140px;border-radius:8px;display:block;margin-bottom:6px;" />';
+  userHtml += (text || "Analyze this photo");
+  chat.innerHTML += '<div class="msg user">' + userHtml + '</div>';
+
   input.value = "";
-  const query = text || ("Image uploaded: " + imgName);
-  imgName = null;
+  imgData = null;
   document.getElementById('preview').style.display = 'none';
 
   const id = "m-" + Date.now();
   chat.innerHTML += '<div class="msg ai" id="' + id + '">Thinking...</div>';
   chat.scrollTop = chat.scrollHeight;
 
-  const reply = await askBrain(query);
-  document.getElementById(id).innerHTML = reply.replace(/\n/g, '<br>');
+  const reply = await askFullAI(text, currentImg);
+  const formatted = reply
+    .replace(/```([\s\(\S\)]*?)```/g, '<pre style="background:#0f172a;padding:8px;border-radius:8px;overflow-x:auto;"><code>$1</code></pre>')
+    .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+    .replace(/\n/g, '<br>');
+  document.getElementById(id).innerHTML = formatted;
   chat.scrollTop = chat.scrollHeight;
 }
 </script>
 </body>
-</html
+</html>
