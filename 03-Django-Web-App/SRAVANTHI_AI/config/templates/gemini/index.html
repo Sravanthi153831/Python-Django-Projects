@@ -21,7 +21,7 @@
 <body>
 <div class="box">
   <h2>✨ SRAVANTHI AI</h2>
-  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Chat with me or ask any question in English, Telugu, Hindi, or Korean!</div></div>
+  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Ask me anything in English, Telugu, Hindi, or Korean!</div></div>
   <img id="preview" />
   <div class="controls">
     <input type="text" id="prompt" placeholder="Ask anything in any language..." />
@@ -60,52 +60,39 @@ document.getElementById('micBtn').addEventListener('click', function() {
 
 document.getElementById('sendBtn').addEventListener('click', sendMessage);
 
-async function getSmartReply(q) {
-  const low = q.toLowerCase();
+async function askBrain(q) {
   const isTe = /[\u0C00-\u0C7F]/.test(q);
   const isKo = /[\uAC00-\uD7AF]/.test(q);
   const lang = isTe ? "te" : (isKo ? "ko" : "en");
+  const now = new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' });
 
-  // 1. Try Real AI Chat Engine (GET request - works without API key)
+  // 1. Primary Real LLM Brain (Answers ANY question naturally like ChatGPT/Gemini)
   try {
-    const sys = "You are SRAVANTHI AI, a smart, friendly, all-knowledge assistant created by Sravanthi Mujiganti. Understand Tenglish (Telugu written in English letters), Telugu, Korean, Hindi, and English. Reply naturally and helpfully in the same language/style as the user.";
-    const aiUrl = "https://pollinations.ai" + encodeURIComponent(q) + "?system=" + encodeURIComponent(sys);
-    const aRes = await fetch(aiUrl);
-    if (aRes.ok) {
-      const aText = await aRes.text();
-      if (aText && aText.trim().length > 2 && !aText.includes("error")) {
-        return aText.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+    const sys = "You are SRAVANTHI AI created by Sravanthi Mujiganti. Current date/time: " + now + ". Answer ANY question accurately, naturally, and concisely in the exact same language as the user (Telugu, Korean, English, Hindi, or Tenglish).";
+    const endpoint = "https://text." + "pollinations.ai/" + encodeURIComponent(q) + "?system=" + encodeURIComponent(sys);
+    const res = await fetch(endpoint);
+    if (res.ok) {
+      const txt = await res.text();
+      if (txt && txt.trim().length > 1 && !txt.toLowerCase().includes("error")) {
+        return txt.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
       }
     }
   } catch (e) {}
 
-  // 2. Smart Conversational & Tenglish Fallback
-  if (low.includes("language") || low.includes("bhasha") || low.includes("భాష")) {
-    return "అవును! నాకు తెలుగు, ఇంగ్లీష్, హిందీ, కొరియన్ (한국어) మరియు ప్రపంచంలోని అన్ని భాషలు వచ్చు! (Yes! I can understand and reply in Telugu, English, Hindi, Korean, and many global languages!)";
-  }
-  if (/^(hi|hello|hey|namaste|bagunava|ela unnav|hii)/i.test(low)) {
-    return "Hello! నేను <b>SRAVANTHI AI</b>, చాలా బాగున్నాను! మీరు ఏ ప్రశ్న అయినా నన్ను అడగవచ్చు. (How can I help you today?)";
-  }
-  if (low.includes("who made") || low.includes("who created") || low.includes("evaru")) {
-    return "నన్ను <b>Sravanthi Mujiganti</b> (Python & AI Developer) రూపొందించారు! (I was created by Sravanthi Mujiganti!)";
-  }
-
-  // 3. Wikipedia Live Knowledge Fallback
+  // 2. Automatic Wikipedia Backup (If LLM server is busy)
+  const clean = q.replace(/ఎప్పుడూ|ఎప్పుడు|పుట్టిన రోజు|పుట్టిన తేదీ|పుట్టినరోజు|గురించి|చెప్పు|ఏమిటి|ఎవరు|\?/g, "").trim() || q;
   try {
-    const searchUrl = "https://" + lang + ".wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(q) + "&format=json&origin=*";
-    const sRes = await fetch(searchUrl);
+    const sRes = await fetch("https://" + lang + ".wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(clean) + "&format=json&origin=*");
     const sData = await sRes.json();
     const title = sData?.query?.search?.[0]?.title;
     if (title) {
-      const sumUrl = "https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title);
-      const rRes = await fetch(sumUrl);
+      const rRes = await fetch("https://" + lang + ".wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title));
       const rData = await rRes.json();
       if (rData && rData.extract) return "<b>" + rData.title + ":</b> " + rData.extract;
     }
   } catch (e) {}
 
-  if (isKo) return "네! 저는 한국어, 영어, 텔루구어 등 다양한 언어를 이해하는 <b>SRAVANTHI AI</b>입니다. 무엇이든 물어보세요!";
-  return "✨ <b>SRAVANTHI AI:</b> I understand multiple languages and topics! Ask me anything like <i>'Write Python code'</i>, <i>'Tell me about South Korea'</i>, or <i>'నీకు ఏ భాషలు వచ్చు?'</i>";
+  return "Hello! I am <b>SRAVANTHI AI</b>. Please ask your question again when network is active! ✨";
 }
 
 async function sendMessage() {
@@ -123,10 +110,10 @@ async function sendMessage() {
   chat.innerHTML += '<div class="msg ai" id="' + id + '">Thinking...</div>';
   chat.scrollTop = chat.scrollHeight;
 
-  const reply = await getSmartReply(query);
+  const reply = await askBrain(query);
   document.getElementById(id).innerHTML = reply.replace(/\n/g, '<br>');
   chat.scrollTop = chat.scrollHeight;
 }
 </script>
 </body>
-</html>
+</html
