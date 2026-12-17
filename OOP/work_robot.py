@@ -7,7 +7,7 @@ class WorkRobot:
 	   	 print(f"Work level:{self.memory}%")
 my_robot = WorkRobot("S-AI Bot", 100)
 my_robot.display_status()
-print("\n[Robot Compled Successfully!]")
+print("\n[Robot Completed Successfully!]")
 	   	 
 	   	 
 	   	 
