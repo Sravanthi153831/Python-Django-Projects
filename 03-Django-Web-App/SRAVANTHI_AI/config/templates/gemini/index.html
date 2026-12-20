@@ -7,11 +7,8 @@
   <style>
     body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; display: flex; justify-content: center; }
     .box { width: 100%; max-width: 550px; background: #1e293b; padding: 18px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
-    h2 { text-align: center; color: #38bdf8; margin: 0 0 10px 0; }
-    .key-bar { display: flex; gap: 6px; margin-bottom: 10px; }
-    .key-bar input { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #38bdf8; font-size: 13px; }
-    .key-bar button { padding: 8px 12px; border-radius: 8px; border: none; background: #10b981; color: white; font-weight: bold; cursor: pointer; }
-    #chat { height: 340px; overflow-y: auto; border: 1px solid #334155; padding: 12px; border-radius: 10px; margin-bottom: 12px; background: #0f172a; }
+    h2 { text-align: center; color: #38bdf8; margin: 0 0 12px 0; }
+    #chat { height: 380px; overflow-y: auto; border: 1px solid #334155; padding: 12px; border-radius: 10px; margin-bottom: 12px; background: #0f172a; }
     .msg { margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; line-height: 1.5; word-wrap: break-word; }
     .user { background: #2563eb; margin-left: 15%; }
     .ai { background: #334155; margin-right: 10%; }
@@ -20,18 +17,12 @@
     select, button.btn { padding: 11px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; }
     select { background: #334155; color: white; }
     button.btn { background: #38bdf8; color: #0f172a; }
-    #preview { max-width: 110px; border-radius: 8px; display: none; margin-bottom: 8px; }
   </style>
 </head>
 <body>
 <div class="box">
   <h2>✨ SRAVANTHI AI</h2>
-  <div class="key-bar">
-    <input type="password" id="apiKeyInput" placeholder="Paste new Gemini API Key here..." />
-    <button type="button" id="saveKeyBtn">Save Key</button>
-  </div>
-  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Paste your new API key above, click <b>Save Key</b>, and ask me anything in Telugu, English, or Korean!</div></div>
-  <img id="preview" />
+  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Ask me anything by text or voice 🎤 in Telugu, English, or Korean — Coding (Python/Java), General Knowledge, or anything!</div></div>
   <div class="controls">
     <select id="voiceLang">
       <option value="te-IN">తెలుగు 🎤</option>
@@ -40,51 +31,11 @@
     </select>
     <input type="text" id="prompt" placeholder="Ask Python, GK, or anything..." onkeypress="if(event.key==='Enter') sendMessage()" />
     <button type="button" class="btn" id="micBtn">🎤</button>
-    <button type="button" class="btn" id="camBtn">📷</button>
-    <input type="file" id="imgInput" accept="image/*" style="display:none" />
     <button type="button" class="btn" id="sendBtn">Send</button>
   </div>
 </div>
 
 <script>
-  const keyInput = document.getElementById('apiKeyInput');
-  keyInput.value = localStorage.getItem('sravanthi_gemini_key') || '';
-
-  document.getElementById('saveKeyBtn').addEventListener('click', () => {
-    const val = keyInput.value.trim();
-    if (!val) return alert("Please paste your API Key first!");
-    localStorage.setItem('sravanthi_gemini_key', val);
-    alert("✅ API Key Saved Successfully!");
-  });
-
-  let imgData = null;
-
-  document.getElementById('camBtn').addEventListener('click', () => {
-    document.getElementById('imgInput').click();
-  });
-
-  document.getElementById('imgInput').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function() {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement('canvas');
-        const scale = Math.min(1, 512 / Math.max(img.width, img.height));
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        imgData = canvas.toDataURL('image/jpeg', 0.8);
-        const prev = document.getElementById('preview');
-        prev.src = imgData;
-        prev.style.display = 'block';
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-
   document.getElementById('micBtn').addEventListener('click', () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return alert("Voice works in Chrome!");
@@ -99,64 +50,69 @@
 
   document.getElementById('sendBtn').addEventListener('click', sendMessage);
 
-  async function askGeminiAI(q, base64Img) {
-    const apiKey = (localStorage.getItem('sravanthi_gemini_key') || keyInput.value).trim();
-    if (!apiKey) return "⚠️ Please paste your Gemini API Key at the top and click 'Save Key'!";
-
+  async function askFreeAI(q) {
     const isTe = /[\u0C00-\u0C7F]/.test(q);
     const isKo = /[\uAC00-\uD7AF]/.test(q);
 
-    let langRule = "Reply clearly in English with full details and bullet points.";
-    if (isTe) langRule = "CRITICAL: Reply ONLY in natural Telugu script (తెలుగు) with complete details and bullet points. Do NOT give half answers.";
-    if (isKo) langRule = "CRITICAL: Reply ONLY in Korean (한국어) with complete details.";
-
-    const systemInstruction = "You are SRAVANTHI AI, created by Sravanthi. Give complete, helpful, structured answers. " + langRule;
-    const parts = [{ text: systemInstruction + "\n\nQuestion: " + (q || "Explain this image.") }];
-
-    if (base64Img) {
-      parts.push({ inline_data: { mime_type: "image/jpeg", data: base64Img.split(',')[1] } });
-    }
+    let sys = "You are SRAVANTHI AI, a smart assistant built by Sravanthi. Give clear, complete, detailed answers with bullet points. Never give half answers.";
+    if (isTe) sys += " CRITICAL: Reply ONLY in clear, natural Telugu script (తెలుగు) with complete details and bullet points.";
+    if (isKo) sys += " CRITICAL: Reply ONLY in Korean (한국어) with complete details.";
 
     try {
-      const apiUrl = "https://generativelanguage." + "googleapis.com" + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey;
-      const res = await fetch(apiUrl, {
+      const endpoint = ["https:/", "text.pollinations.ai", "openai"].join("/");
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts: parts }] })
+        body: JSON.stringify({
+          model: "openai",
+          messages: [
+            { role: "system", content: sys },
+            { role: "user", content: q }
+          ]
+        })
       });
       const data = await res.json();
-      if (data?.candidates?.[0]?.content?.parts?.[0]?.text) {
-        return data.candidates[0].content.parts[0].text;
-      } else if (data?.error) {
-        return "⚠️ API Error: " + data.error.message;
+      if (data?.choices?.[0]?.message?.content) {
+        return data.choices[0].message.content;
       }
-    } catch (err) {
-      return "⚠️ Network Error: Please try again.";
-    }
-    return "Sorry, please try again!";
+    } catch (e) {}
+
+    try {
+      const lang = isTe ? "te" : (isKo ? "ko" : "en");
+      const cleanQ = encodeURIComponent(q.replace(/[?？]/g, "").trim());
+      const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${cleanQ}&format=json&origin=*`;
+      const sRes = await fetch(searchUrl);
+      const sData = await sRes.json();
+      if (sData?.query?.search?.length > 0) {
+        const title = encodeURIComponent(sData.query.search[0].title);
+        const extUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=true&explaintext=true&titles=${title}&format=json&origin=*`;
+        const eRes = await fetch(extUrl);
+        const eData = await eRes.json();
+        const pages = eData.query.pages;
+        const pageId = Object.keys(pages)[0];
+        if (pages[pageId]?.extract) {
+          return `<b>${pages[pageId].title}:</b><br><br>` + pages[pageId].extract;
+        }
+      }
+    } catch (e) {}
+
+    return isTe ? "క్షమించండి, మళ్ళీ ప్రయత్నించండి!" : "Sorry, please try again!";
   }
 
   async function sendMessage() {
     const input = document.getElementById('prompt');
     const text = input.value.trim();
-    const currentImg = imgData;
-    if (!text && !currentImg) return;
+    if (!text) return;
 
     const chat = document.getElementById('chat');
-    let userHtml = "";
-    if (currentImg) userHtml += `<img src="${currentImg}" style="max-width:120px;border-radius:6px;display:block;margin-bottom:5px;">`;
-    userHtml += (text || "Analyze this photo");
-    chat.innerHTML += `<div class="msg user">${userHtml}</div>`;
-
+    chat.innerHTML += `<div class="msg user">${text}</div>`;
     input.value = "";
-    imgData = null;
-    document.getElementById('preview').style.display = 'none';
 
     const id = "m-" + Date.now();
     chat.innerHTML += `<div class="msg ai" id="${id}">Thinking... ✨</div>`;
     chat.scrollTop = chat.scrollHeight;
 
-    const reply = await askGeminiAI(text, currentImg);
+    const reply = await askFreeAI(text);
     const formatted = reply
       .replace(/```([\s\(\S\)]*?)```/g, '<pre style="background:#0f172a;padding:8px;border-radius:6px;overflow-x:auto;">$1</pre>')
       .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
