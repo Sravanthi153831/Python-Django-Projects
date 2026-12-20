@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SRAVANTHI AI</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; display: flex; justify-content: center; }
     .box { width: 100%; max-width: 550px; background: #1e293b; padding: 18px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
@@ -31,12 +30,13 @@
     <input type="password" id="groqKey" placeholder="Paste Groq API Key (gsk_...) here..." />
     <button type="button" id="saveBtn">Save Key</button>
   </div>
-  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Ask me anything by text, voice 🎤, or photo 📷 in Telugu, English, or Korean!</div></div>
+  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Ask me anything by text, voice 🎤, or photo 📷 in Telugu, English, Japanese, or Korean!</div></div>
   <img id="preview" />
   <div class="controls">
     <select id="voiceLang">
       <option value="te-IN">తెలుగు 🎤</option>
       <option value="en-US" selected>English 🎤</option>
+      <option value="ja-JP">日本語 🎤</option>
       <option value="ko-KR">한국어 🎤</option>
     </select>
     <input type="text" id="prompt" placeholder="Ask Python, Java, GK, or anything..." onkeypress="if(event.key==='Enter') sendMessage()" />
@@ -69,10 +69,19 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function() {
-      imgData = reader.result;
-      const prev = document.getElementById('preview');
-      prev.src = imgData;
-      prev.style.display = 'block';
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 512 / Math.max(img.width, img.height));
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        imgData = canvas.toDataURL('image/jpeg', 0.8);
+        const prev = document.getElementById('preview');
+        prev.src = imgData;
+        prev.style.display = 'block';
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   });
@@ -95,26 +104,26 @@
     const apiKey = (localStorage.getItem('sravanthi_groq_key') || keyBox.value).trim();
     if (!apiKey) return "⚠️ Please paste your Groq API Key (gsk_...) above and click Save Key!";
 
-    let finalQuery = q;
-    if (imageSrc) {
-      try {
-        const ocr = await Tesseract.recognize(imageSrc, 'eng');
-        const extracted = ocr.data.text.trim();
-        if (extracted) {
-          finalQuery = (q ? q + "\n\n" : "Explain or solve this text from my photo:\n\n") + extracted;
-        } else {
-          return "📷 Photo uploaded! Please also type a short question about this photo so I can help.";
-        }
-      } catch (e) {
-        return "📷 Photo received! Please type your question about it.";
-      }
-    }
+    const textPrompt = q || "Analyze and explain this photo clearly in detail.";
+    const isTe = /[\u0C00-\u0C7F]/.test(textPrompt);
+    const isKo = /[\uAC00-\uD7AF]/.test(textPrompt);
+    const isJa = /[\u3040-\u30FF\u4E00-\u9FAF]/.test(textPrompt);
 
-    const isTe = /[\u0C00-\u0C7F]/.test(finalQuery);
-    const isKo = /[\uAC00-\uD7AF]/.test(finalQuery);
     let sys = "You are SRAVANTHI AI, a smart assistant built by Sravanthi. Give clear, complete, structured answers with bullet points and code examples. Never give half answers.";
     if (isTe) sys += " CRITICAL: Reply ONLY in natural, clear Telugu script (తెలుగు) with complete details.";
     if (isKo) sys += " CRITICAL: Reply ONLY in Korean (한국어) with complete details.";
+    if (isJa) sys += " CRITICAL: Reply ONLY in Japanese (日本語) with complete details.";
+
+    let userContent = textPrompt;
+    let selectedModel = "openai/gpt-oss-20b";
+
+    if (imageSrc) {
+      selectedModel = "qwen/qwen3.8-27b";
+      userContent = [
+        { type: "text", text: textPrompt },
+        { type: "image_url", image_url: { url: imageSrc } }
+      ];
+    }
 
     try {
       const host = ["api", "groq", "com"].join(".");
@@ -126,19 +135,21 @@
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: "openai/gpt-oss-20b",
+          model: selectedModel,
           messages: [
             { role: "system", content: sys },
-            { role: "user", content: finalQuery }
+            { role: "user", content: userContent }
           ],
-          temperature: 0.6
+          temperature: 0.5,
+          frequency_penalty: 0.8,
+          max_tokens: 700
         })
       });
       const data = await res.json();
       if (data?.choices?.[0]?.message?.content) {
         return data.choices[0].message.content;
       }
-      return "⚠️ Error: " + (data?.error?.message || "Please check your Groq key!");
+      return "⚠️ Error: " + (data?.error?.message || "Please try again!");
     } catch (e) {
       return "⚠️ Network Error: Please try again.";
     }
