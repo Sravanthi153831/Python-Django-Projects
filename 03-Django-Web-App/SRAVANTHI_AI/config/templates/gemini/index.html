@@ -4,25 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SRAVANTHI AI</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
     body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; display: flex; justify-content: center; }
     .box { width: 100%; max-width: 550px; background: #1e293b; padding: 18px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
     h2 { text-align: center; color: #38bdf8; margin: 0 0 12px 0; }
-    #chat { height: 380px; overflow-y: auto; border: 1px solid #334155; padding: 12px; border-radius: 10px; margin-bottom: 12px; background: #0f172a; }
+    #chat { height: 370px; overflow-y: auto; border: 1px solid #334155; padding: 12px; border-radius: 10px; margin-bottom: 12px; background: #0f172a; }
     .msg { margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; line-height: 1.5; word-wrap: break-word; }
     .user { background: #2563eb; margin-left: 15%; }
     .ai { background: #334155; margin-right: 10%; }
     .controls { display: flex; gap: 6px; flex-wrap: wrap; }
-    input[type="text"] { flex: 1; min-width: 140px; padding: 11px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: white; }
+    input[type="text"] { flex: 1; min-width: 130px; padding: 11px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: white; }
     select, button.btn { padding: 11px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; }
     select { background: #334155; color: white; }
     button.btn { background: #38bdf8; color: #0f172a; }
+    #preview { max-width: 110px; border-radius: 8px; display: none; margin-bottom: 8px; }
   </style>
 </head>
 <body>
 <div class="box">
   <h2>✨ SRAVANTHI AI</h2>
-  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Ask me anything by text or voice 🎤 in Telugu, English, or Korean — Coding (Python/Java), General Knowledge, or anything!</div></div>
+  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Ask me anything by text, voice 🎤, or photo 📷 in Telugu, English, or Korean!</div></div>
+  <img id="preview" />
   <div class="controls">
     <select id="voiceLang">
       <option value="te-IN">తెలుగు 🎤</option>
@@ -31,11 +34,32 @@
     </select>
     <input type="text" id="prompt" placeholder="Ask Python, GK, or anything..." onkeypress="if(event.key==='Enter') sendMessage()" />
     <button type="button" class="btn" id="micBtn">🎤</button>
+    <button type="button" class="btn" id="camBtn">📷</button>
+    <input type="file" id="imgInput" accept="image/*" style="display:none" />
     <button type="button" class="btn" id="sendBtn">Send</button>
   </div>
 </div>
 
 <script>
+  let imgData = null;
+
+  document.getElementById('camBtn').addEventListener('click', () => {
+    document.getElementById('imgInput').click();
+  });
+
+  document.getElementById('imgInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function() {
+      imgData = reader.result;
+      const prev = document.getElementById('preview');
+      prev.src = imgData;
+      prev.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  });
+
   document.getElementById('micBtn').addEventListener('click', () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return alert("Voice works in Chrome!");
@@ -50,35 +74,31 @@
 
   document.getElementById('sendBtn').addEventListener('click', sendMessage);
 
-  async function askFreeAI(q) {
+  async function askFreeAI(q, imageSrc) {
+    let queryText = q;
+    if (imageSrc) {
+      try {
+        const ocr = await Tesseract.recognize(imageSrc, 'eng');
+        const extracted = ocr.data.text.trim();
+        if (extracted) {
+          queryText = (q ? q + " " : "") + extracted.split('\n')[0];
+          return `<b>📷 Photo Text Detected:</b><br>${extracted}<br><br>` + await fetchWikiOrAI(queryText);
+        } else {
+          return "📷 Photo received! Please type a word or question about this photo so I can explain it in detail.";
+        }
+      } catch (e) {
+        return "📷 Photo uploaded! Ask your question about this image.";
+      }
+    }
+    return await fetchWikiOrAI(queryText);
+  }
+
+  async function fetchWikiOrAI(q) {
     const isTe = /[\u0C00-\u0C7F]/.test(q);
     const isKo = /[\uAC00-\uD7AF]/.test(q);
-
-    let sys = "You are SRAVANTHI AI, a smart assistant built by Sravanthi. Give clear, complete, detailed answers with bullet points. Never give half answers.";
-    if (isTe) sys += " CRITICAL: Reply ONLY in clear, natural Telugu script (తెలుగు) with complete details and bullet points.";
-    if (isKo) sys += " CRITICAL: Reply ONLY in Korean (한국어) with complete details.";
+    const lang = isTe ? "te" : (isKo ? "ko" : "en");
 
     try {
-      const endpoint = ["https:/", "text.pollinations.ai", "openai"].join("/");
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "openai",
-          messages: [
-            { role: "system", content: sys },
-            { role: "user", content: q }
-          ]
-        })
-      });
-      const data = await res.json();
-      if (data?.choices?.[0]?.message?.content) {
-        return data.choices[0].message.content;
-      }
-    } catch (e) {}
-
-    try {
-      const lang = isTe ? "te" : (isKo ? "ko" : "en");
       const cleanQ = encodeURIComponent(q.replace(/[?？]/g, "").trim());
       const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${cleanQ}&format=json&origin=*`;
       const sRes = await fetch(searchUrl);
@@ -102,22 +122,25 @@
   async function sendMessage() {
     const input = document.getElementById('prompt');
     const text = input.value.trim();
-    if (!text) return;
+    const currentImg = imgData;
+    if (!text && !currentImg) return;
 
     const chat = document.getElementById('chat');
-    chat.innerHTML += `<div class="msg user">${text}</div>`;
+    let userHtml = "";
+    if (currentImg) userHtml += `<img src="${currentImg}" style="max-width:120px;border-radius:6px;display:block;margin-bottom:5px;">`;
+    userHtml += (text || "Analyze this photo 📷");
+    chat.innerHTML += `<div class="msg user">${userHtml}</div>`;
+
     input.value = "";
+    imgData = null;
+    document.getElementById('preview').style.display = 'none';
 
     const id = "m-" + Date.now();
     chat.innerHTML += `<div class="msg ai" id="${id}">Thinking... ✨</div>`;
     chat.scrollTop = chat.scrollHeight;
 
-    const reply = await askFreeAI(text);
-    const formatted = reply
-      .replace(/```([\s\(\S\)]*?)```/g, '<pre style="background:#0f172a;padding:8px;border-radius:6px;overflow-x:auto;">$1</pre>')
-      .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
-      .replace(/\n/g, '<br>');
-    document.getElementById(id).innerHTML = formatted;
+    const reply = await askFreeAI(text, currentImg);
+    document.getElementById(id).innerHTML = reply.replace(/\n/g, '<br>');
     chat.scrollTop = chat.scrollHeight;
   }
 </script>
