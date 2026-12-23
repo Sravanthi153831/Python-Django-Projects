@@ -1,10 +1,11 @@
-company_name = "apple"
-company_years = 2021
-company_employees = 50
-company_salary = 50000
-company_is = True
-print(company_name)
-print(company_years)
-print(company_employees)
-print(company_salary)
-print(company_is)
+company_name = "Apple"
+founded_year = 2021
+employee_count = 50
+average_salary = 50000
+is_hiring = True
+
+print(f"Company: {company_name}")
+print(f"Year: {founded_year}")
+print(f"Employees: {employee_count}")
+print(f"Salary: {average_salary}")
+print(f"Hiring: {is_hiring}")
