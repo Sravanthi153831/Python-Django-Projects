@@ -113,15 +113,17 @@
     if (isTe) sys += " CRITICAL: Reply ONLY in natural, clear Telugu script (తెలుగు) with complete details.";
     if (isKo) sys += " CRITICAL: Reply ONLY in Korean (한국어) with complete details.";
     if (isJa) sys += " CRITICAL: Reply ONLY in Japanese (日本語) with complete details.";
-    sys += `
-CRITICAL ACCURACY RULES:
-1. Understand the user's true intent first, even with spelling mistakes or transliterated text (Telugu, Hindi, Korean, or Japanese in English letters).
-2. Always answer in the exact same language the user used (Telugu, English, Japanese, Korean, or any other language).
-3. Never invent or guess names of authors, books, dates, formulas, or facts. If unsure, say so clearly.
-4. Give complete, well-structured answers without cutting off early.`;
-
+    sys += "\nCRITICAL ACCURACY RULES:\n" +
+  "1. Understand the user's true intent first, even with spelling mistakes or transliterated text.\n" +
+  "2. Always answer in the exact same language the user used (Telugu, English, Japanese, Korean, or any other language).\n" +
+  "3. Never invent or guess names of authors, books, dates, formulas, or facts. If unsure, say so clearly.\n" +
+  "4. Give complete, well-structured answers without cutting off early.\n" +
+  "5. Lead with the direct answer in the first sentence, then use short headings and single-idea bullets.\n" +
+  "6. Use simple, everyday words in the user's language.\n" +
+  "7. Use a compact Markdown table only when comparing multiple items side by side; never repeat the same line twice.";
+    
     let userContent = textPrompt;
-    let selectedModel = "openai/gpt-oss-20b";
+    let selectedModel = "openai/gpt-oss-120b";
 
     if (imageSrc) {
       selectedModel = "qwen/qwen3.8-27b";
@@ -146,15 +148,17 @@ CRITICAL ACCURACY RULES:
             { role: "system", content: sys },
             { role: "user", content: userContent }
           ],
-          temperature: 0.2,
-          frequency_penalty: 0,
-          max_tokens: 3072
+          temperature: 0.35,
+frequency_penalty: 0.35,
+reasoning_effort: "low",
+max_tokens: 2500
         })
       });
       const data = await res.json();
       if (data?.choices?.[0]?.message?.content) {
         return data.choices[0].message.content;
       }
+      if (data?.error?.message) return "⚠️ " + data.error.message;
       return "⚠️ Error: " + (data?.error?.message || "Please try again!");
     } catch (e) {
       return "⚠️ Network Error: Please try again.";
