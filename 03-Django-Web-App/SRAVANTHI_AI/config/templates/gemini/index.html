@@ -57,7 +57,7 @@
     const keyBox = document.getElementById('groqKey');
     keyBox.value = localStorage.getItem('sravanthi_groq_key') || "";
 
-    document.getElementById('saveBtn').addEventListener('click', () => {
+    document.getElementById('saveBtn').addEventListener('click', function () {
       const k = keyBox.value.trim();
       if (!k) return alert("Please enter Groq API Key!");
       localStorage.setItem('sravanthi_groq_key', k);
@@ -65,18 +65,19 @@
     });
 
     let imgData = null;
+    let chatHistory = [];
 
-    document.getElementById('camBtn').addEventListener('click', () => {
+    document.getElementById('camBtn').addEventListener('click', function () {
       document.getElementById('imgInput').click();
     });
 
-    document.getElementById('imgInput').addEventListener('change', (e) => {
+    document.getElementById('imgInput').addEventListener('change', function (e) {
       const file = e.target.files.item(0);
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function() {
+      reader.onload = function () {
         const img = new Image();
-        img.onload = function() {
+        img.onload = function () {
           const canvas = document.createElement('canvas');
           const scale = Math.min(1, 800 / Math.max(img.width, img.height));
           canvas.width = img.width * scale;
@@ -92,12 +93,12 @@
       reader.readAsDataURL(file);
     });
 
-    document.getElementById('micBtn').addEventListener('click', () => {
+    document.getElementById('micBtn').addEventListener('click', function () {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return alert("Voice not supported in this browser.");
       const rec = new SR();
       rec.lang = document.getElementById('voiceLang').value;
-      rec.onresult = function(e) {
+      rec.onresult = function (e) {
         document.getElementById('prompt').value = e.results.item(0).item(0).transcript;
         sendMessage();
       };
@@ -105,7 +106,7 @@
     });
 
     document.getElementById('sendBtn').addEventListener('click', sendMessage);
-    document.getElementById('prompt').addEventListener('keydown', (e) => {
+    document.getElementById('prompt').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') sendMessage();
     });
 
@@ -114,10 +115,15 @@
     }
 
     function formatReply(text) {
-      const inline = s => escHtml(s)
-        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-        .replace(/`([^`]+)`/g, "<code>$1</code>");
-      const splitRow = row => row.trim().replace(/^\|+|\|+$/g, "").split("|").map(c => c.trim());
+      const inline = function (s) {
+        return escHtml(s)
+          .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .replace(/`([^`]+)`/g, "<code>$1</code>");
+      };
+      const splitRow = function (row) {
+        return row.trim().replace(/^\|+|\|+$/g, "").split("|").map(function (c) { return c.trim(); });
+      };
       const lines = String(text || "").split("\n");
       let html = "";
       let i = 0;
@@ -139,12 +145,12 @@
           lines.at(i + 1).includes("-")
         ) {
           html += "<table><thead><tr>";
-          splitRow(line).forEach(h => { html += "<th>" + inline(h) + "</th>"; });
+          splitRow(line).forEach(function (h) { html += "<th>" + inline(h) + "</th>"; });
           html += "</tr></thead><tbody>";
           i += 2;
           while (i < lines.length && lines.at(i).trim().startsWith("|")) {
             html += "<tr>";
-            splitRow(lines.at(i)).forEach(c => { html += "<td>" + inline(c) + "</td>"; });
+            splitRow(lines.at(i)).forEach(function (c) { html += "<td>" + inline(c) + "</td>"; });
             html += "</tr>";
             i++;
           }
@@ -175,22 +181,20 @@
       if (!apiKey) return "⚠️ Please save your Groq API Key first.";
 
       const textPrompt = q || "Analyze this image.";
-      const isTe = /[\u0C00-\u0C7F]/.test(textPrompt);
-      const isKo = /[\uAC00-\uD7AF]/.test(textPrompt);
-      const isJa = /[\u3040-\u30FF\u4E00-\u9FAF]/.test(textPrompt);
+      const todayStr = new Date().toLocaleDateString("en-IN", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "Asia/Kolkata"
+      });
 
-      let sys = "You are SRAVANTHI AI, a helpful assistant.";
-      if (isTe) sys += " CRITICAL: Reply in Telugu.";
-      if (isKo) sys += " CRITICAL: Reply in Korean.";
-      if (isJa) sys += " CRITICAL: Reply in Japanese.";
-      sys += "\nCRITICAL ACCURACY RULES:\n" +
-        "1. Understand the user's true intent.\n" +
-        "2. Always answer in the exact language requested.\n" +
-        "3. Never invent or guess names.\n" +
-        "4. Give complete, well-structured answers.\n" +
-        "5. Lead with the direct answer.\n" +
-        "6. Use simple, everyday words.\n" +
-        "7. Use a compact Markdown table when comparing items.";
+      const sys = "You are SRAVANTHI AI, a helpful assistant. Current date/day (IST): " + todayStr + ".\n" +
+        "RULES:\n" +
+        "1. Always reply in the exact same language the user used: English -> English only; Telugu script or Romanized Telugu (Tenglish like 'Bagunava', 'Iroju e varam') -> natural Telugu script; Korean or Romanized Korean -> Korean; Japanese or Romanized Japanese -> Japanese; Hindi or any other language -> that same language. Answer any topic clearly and directly.\n" +
+        "2. Reply in the same language the user used or requested.\n" +
+        "3. Never guess or invent people's real names, birthdates, or facts; if unsure, say you are not sure.\n" +
+        "4. Lead with the direct answer in simple words, and use a compact Markdown table only for comparisons.";
 
       let userContent = textPrompt;
       let selectedModel = "openai/gpt-oss-20b";
@@ -204,6 +208,10 @@
       }
 
       try {
+        const recentHistory = chatHistory.slice(-6);
+      const allMessages = [{ role: "system", content: sys }]
+        .concat(recentHistory)
+        .concat([{ role: "user", content: userContent }]);
         const host = new Array("api", "groq", "com").join(".");
         const url = "https://" + host + "/openai/v1/chat/completions";
         const res = await fetch(url, {
@@ -214,10 +222,7 @@
           },
           body: JSON.stringify({
             model: selectedModel,
-            messages: new Array(
-              { role: "system", content: sys },
-              { role: "user", content: userContent }
-            ),
+            messages: allMessages,
             temperature: 0.35,
             frequency_penalty: 0.35,
             reasoning_effort: "low",
@@ -226,12 +231,8 @@
         });
         const data = await res.json();
         const choice = data && data.choices ? data.choices.at(0) : null;
-        if (choice && choice.message && choice.message.content) {
-          return choice.message.content;
-        }
-        if (data && data.error && data.error.message) {
-          return "⚠️ Error: " + data.error.message;
-        }
+        if (choice && choice.message && choice.message.content) return choice.message.content;
+        if (data && data.error && data.error.message) return "⚠️ Error: " + data.error.message;
         return "⚠️ No reply received.";
       } catch (e) {
         return "⚠️ Network Error: Please try again.";
@@ -239,6 +240,7 @@
     }
 
     async function sendMessage() {
+      
       const input = document.getElementById('prompt');
       const text = input.value.trim();
       const currentImg = imgData;
@@ -272,7 +274,9 @@
       chat.appendChild(aiDiv);
       chat.scrollTop = chat.scrollHeight;
 
-      const reply = await askGroqAI(text, currentImg);
+      const reply = await askGroqAI(text, currentImg)
+      chatHistory.push({ role: "user", content: text || "Analyze this image." });
+      chatHistory.push({ role: "assistant", content: reply });
       aiDiv.innerHTML = formatReply(reply);
       chat.scrollTop = chat.scrollHeight;
     }
