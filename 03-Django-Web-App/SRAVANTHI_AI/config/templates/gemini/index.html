@@ -5,194 +5,334 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SRAVANTHI AI</title>
   <style>
-    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 15px; display: flex; justify-content: center; }
-    .box { width: 100%; max-width: 550px; background: #1e293b; padding: 18px; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
-    h2 { text-align: center; color: #38bdf8; margin: 0 0 10px 0; }
-    .key-bar { display: flex; gap: 6px; margin-bottom: 10px; }
-    .key-bar input { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #38bdf8; font-size: 13px; }
-    .key-bar button { padding: 8px 12px; border-radius: 8px; border: none; background: #10b981; color: white; font-weight: bold; cursor: pointer; }
-    #chat { height: 340px; overflow-y: auto; border: 1px solid #334155; padding: 12px; border-radius: 10px; margin-bottom: 12px; background: #0f172a; }
-    .msg { margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; line-height: 1.5; word-wrap: break-word; }
-    .user { background: #2563eb; margin-left: 15%; }
-    .ai { background: #334155; margin-right: 10%; }
-    .controls { display: flex; gap: 6px; flex-wrap: wrap; }
-    input[type="text"] { flex: 1; min-width: 130px; padding: 11px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: white; }
-    select, button.btn { padding: 11px; border-radius: 8px; border: none; cursor: pointer; font-weight: bold; }
-    select { background: #334155; color: white; }
-    button.btn { background: #38bdf8; color: #0f172a; }
-    #preview { max-width: 110px; border-radius: 8px; display: none; margin-bottom: 8px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+    }
+    .box {
+      width: 100%;
+      max-width: 720px;
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    h2 {
+      text-align: center;
+      color: #38bdf8;
+      margin: 4px 0 12px;
+    }
+    .key-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .key-bar input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .key-bar button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background: #16a34a;
+      color: #ffffff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #chat {
+      height: 360px;
+      overflow-y: auto;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+    .user {
+      background: #2563eb;
+      margin-left: 15%;
+    }
+    .ai {
+      background: #334155;
+      margin-right: 6%;
+    }
+    .ai table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    .ai th, .ai td {
+      border: 1px solid #64748b;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .ai th {
+      background: #1e293b;
+    }
+    .ai h3, .ai h4 {
+      margin: 8px 0 4px;
+    }
+    .ai ul {
+      margin: 6px 0;
+      padding-left: 18px;
+    }
+    .ai pre {
+      background: #0f172a;
+      padding: 8px;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    select, button.btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: none;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    select {
+      background: #334155;
+    }
+    button.btn {
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: bold;
+    }
+    #preview {
+      max-width: 110px;
+      border-radius: 8px;
+      display: none;
+      margin-bottom: 8px;
+    }
+    .user img {
+      max-width: 140px;
+      display: block;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
   </style>
 </head>
 <body>
-<div class="box">
-  <h2>✨ SRAVANTHI AI</h2>
-  <div class="key-bar">
-    <input type="password" id="groqKey" placeholder="Paste Groq API Key (gsk_...) here..." />
-    <button type="button" id="saveBtn">Save Key</button>
+  <div class="box">
+    <h2>✨ SRAVANTHI AI</h2>
+
+    <div class="key-bar">
+      <input type="password" id="groqKey" placeholder="Paste Groq API Key..." />
+      <button type="button" id="saveBtn">Save Key</button>
+    </div>
+
+    <div id="chat">
+      <div class="msg ai">Hello! I am SRAVANTHI AI. Ask me anything by text, voice 🎤, or photo 📷 in Telugu, English, Japanese, or Korean!</div>
+    </div>
+
+    <img id="preview" alt="Selected preview" />
+
+    <div class="controls">
+      <select id="voiceLang">
+        <option value="te-IN">తెలుగు</option>
+        <option value="en-US" selected>English 🎤</option>
+        <option value="ja-JP">日本語</option>
+        <option value="ko-KR">한국어</option>
+      </select>
+      <input type="text" id="prompt" placeholder="Ask Python, Java, GK, or anything..." />
+      <button type="button" class="btn" id="micBtn">🎤</button>
+      <button type="button" class="btn" id="camBtn">📷</button>
+      <input type="file" id="imgInput" accept="image/*" style="display:none;" />
+      <button type="button" class="btn" id="sendBtn">Send</button>
+    </div>
   </div>
-  <div id="chat"><div class="msg ai">Hello! I am <b>SRAVANTHI AI</b>. Ask me anything by text, voice 🎤, or photo 📷 in Telugu, English, Japanese, or Korean!</div></div>
-  <img id="preview" />
-  <div class="controls">
-    <select id="voiceLang">
-      <option value="te-IN">తెలుగు 🎤</option>
-      <option value="en-US" selected>English 🎤</option>
-      <option value="ja-JP">日本語 🎤</option>
-      <option value="ko-KR">한국어 🎤</option>
-    </select>
-    <input type="text" id="prompt" placeholder="Ask Python, Java, GK, or anything..." onkeypress="if(event.key==='Enter') sendMessage()" />
-    <button type="button" class="btn" id="micBtn">🎤</button>
-    <button type="button" class="btn" id="camBtn">📷</button>
-    <input type="file" id="imgInput" accept="image/*" style="display:none" />
-    <button type="button" class="btn" id="sendBtn">Send</button>
-  </div>
-</div>
 
-<script>
-  const keyBox = document.getElementById('groqKey');
-  keyBox.value = localStorage.getItem('sravanthi_groq_key') || '';
+  <script>
+    const TEXT_MODEL = "openai/gpt-oss-20b";
+    const VISION_MODEL = "qwen/qwen3-vl-32b-instruct";
 
-  document.getElementById('saveBtn').addEventListener('click', () => {
-    const k = keyBox.value.trim();
-    if (!k) return alert("Please paste your Groq key!");
-    localStorage.setItem('sravanthi_groq_key', k);
-    alert("✅ Groq Key Saved!");
-  });
+    const keyBox = document.getElementById("groqKey");
+    keyBox.value = localStorage.getItem("sravanthi_groq_key") || "";
 
-  let imgData = null;
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const k = keyBox.value.trim();
+      if (!k) return alert("Please enter your Groq API key.");
+      localStorage.setItem("sravanthi_groq_key", k);
+      alert("✅ Groq Key Saved!");
+    });
 
-  document.getElementById('camBtn').addEventListener('click', () => {
-    document.getElementById('imgInput').click();
-  });
+    let imgData = null;
 
-  document.getElementById('imgInput').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function() {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement('canvas');
-        const scale = Math.min(1, 512 / Math.max(img.width, img.height));
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        imgData = canvas.toDataURL('image/jpeg', 0.8);
-        const prev = document.getElementById('preview');
-        prev.src = imgData;
-        prev.style.display = 'block';
+    document.getElementById("camBtn").addEventListener("click", () => {
+      document.getElementById("imgInput").click();
+    });
+
+    document.getElementById("imgInput").addEventListener("change", (e) => {
+      const file = e.target.files.item(0);
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          imgData = canvas.toDataURL("image/jpeg", 0.8);
+          const prev = document.getElementById("preview");
+          prev.src = imgData;
+          prev.style.display = "block";
+        };
+        img.src = reader.result;
       };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
+      reader.readAsDataURL(file);
+    });
 
-  document.getElementById('micBtn').addEventListener('click', () => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return alert("Voice works in Chrome!");
-    const rec = new SR();
-    rec.lang = document.getElementById('voiceLang').value;
-    rec.onresult = function(e) {
-      document.getElementById('prompt').value = e.results[0][0].transcript;
-      sendMessage();
-    };
-    rec.start();
-  });
+    document.getElementById("micBtn").addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Voice input is not supported in this browser.");
+      const rec = new SR();
+      rec.lang = document.getElementById("voiceLang").value;
+      rec.onresult = function (e) {
+        document.getElementById("prompt").value = e.results.item(0).item(0).transcript;
+        sendMessage();
+      };
+      rec.start();
+    });
 
-  document.getElementById('sendBtn').addEventListener('click', sendMessage);
+    document.getElementById("sendBtn").addEventListener("click", sendMessage);
+    document.getElementById("prompt").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
 
-  async function askGroqAI(q, imageSrc) {
-    const apiKey = (localStorage.getItem('sravanthi_groq_key') || keyBox.value).trim();
-    if (!apiKey) return "⚠️ Please paste your Groq API Key (gsk_...) above and click Save Key!";
-
-    const textPrompt = q || "Analyze and explain this photo clearly in detail.";
-    const isTe = /[\u0C00-\u0C7F]/.test(textPrompt);
-    const isKo = /[\uAC00-\uD7AF]/.test(textPrompt);
-    const isJa = /[\u3040-\u30FF\u4E00-\u9FAF]/.test(textPrompt);
-
-    let sys = "You are SRAVANTHI AI, a smart assistant built by Sravanthi. Give clear, complete, structured answers with bullet points and code examples. Never give half answers.";
-    if (isTe) sys += " CRITICAL: Reply ONLY in natural, clear Telugu script (తెలుగు) with complete details.";
-    if (isKo) sys += " CRITICAL: Reply ONLY in Korean (한국어) with complete details.";
-    if (isJa) sys += " CRITICAL: Reply ONLY in Japanese (日本語) with complete details.";
-    sys += "\nCRITICAL ACCURACY RULES:\n" +
-  "1. Understand the user's true intent first, even with spelling mistakes or transliterated text.\n" +
-  "2. Always answer in the exact same language the user used (Telugu, English, Japanese, Korean, or any other language).\n" +
-  "3. Never invent or guess names of authors, books, dates, formulas, or facts. If unsure, say so clearly.\n" +
-  "4. Give complete, well-structured answers without cutting off early.\n" +
-  "5. Lead with the direct answer in the first sentence, then use short headings and single-idea bullets.\n" +
-  "6. Use simple, everyday words in the user's language.\n" +
-  "7. Use a compact Markdown table only when comparing multiple items side by side; never repeat the same line twice.";
-    
-    let userContent = textPrompt;
-    let selectedModel = "openai/gpt-oss-120b";
-
-    if (imageSrc) {
-      selectedModel = "qwen/qwen3.8-27b";
-      userContent = [
-        { type: "text", text: textPrompt },
-        { type: "image_url", image_url: { url: imageSrc } }
-      ];
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    try {
-      const host = ["api", "groq", "com"].join(".");
-      const url = "https://" + host + "/openai/v1/chat/completions";
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Authorization": "Bearer " + apiKey,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: selectedModel,
-          messages: [
-            { role: "system", content: sys },
-            { role: "user", content: userContent }
-          ],
-          temperature: 0.35,
-frequency_penalty: 0.35,
-reasoning_effort: "low",
-max_tokens: 2500
-        })
-      });
-      const data = await res.json();
-      if (data?.choices?.[0]?.message?.content) {
-        return data.choices[0].message.content;
+    function formatReply(text) {
+      const inline = s => escHtml(s)
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+      const splitRow = row => row
+        .trim()
+        .replace(/^\|+|\|+$/g, "")
+        .split("|")
+        .map(cell => cell.trim());
+
+      const lines = String(text || "").split("\n");
+      let html = "";
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines.at(i).trim();
+
+        if (line.startsWith("```")) {
+          const codeLines = new Array();
+          i++;
+          while (i < lines.length && !lines.at(i).trim().startsWith("```")) {
+            codeLines.push(escHtml(lines.at(i)));
+            i++;
+          }
+          html += "<pre><code>" + codeLines.join("\n") + "</code></pre>";
+        } else if (
+          line.startsWith("|") &&
+          i + 1 < lines.length &&
+          lines.at(i + 1).trim().startsWith("|") &&
+          lines.at(i + 1).includes("-")
+        ) {
+          const headers = splitRow(line);
+          html += "<table><thead><tr>";
+          headers.forEach(h => {
+            html += "<th>" + inline(h) + "</th>";
+          });
+          html += "</tr></thead><tbody>";
+          i += 2;
+          while (i < lines.length && lines.at(i).trim().startsWith("|")) {
+            const cols = splitRow(lines.at(i));
+            html += "<tr>";
+            cols.forEach(c => {
+              html += "<td>" + inline(c) + "</td>";
+            });
+            html += "</tr>";
+            i++;
+          }
+          html += "</tbody></table>";
+          continue;
+        } else if (line.startsWith("### ")) {
+          html += "<h3>" + inline(line.slice(4)) + "</h3>";
+        } else if (line.startsWith("## ")) {
+          html += "<h4>" + inline(line.slice(3)) + "</h4>";
+        } else if (line.startsWith("- ") || line.startsWith("* ")) {
+          html += "<ul>";
+          while (
+            i < lines.length &&
+            (lines.at(i).trim().startsWith("- ") || lines.at(i).trim().startsWith("* "))
+          ) {
+            html += "<li>" + inline(lines.at(i).trim().slice(2)) + "</li>";
+            i++;
+          }
+          html += "</ul>";
+          continue;
+        } else if (line) {
+          html += inline(line) + "<br>";
+        }
+
+        i++;
       }
-      if (data?.error?.message) return "⚠️ " + data.error.message;
-      return "⚠️ Error: " + (data?.error?.message || "Please try again!");
-    } catch (e) {
-      return "⚠️ Network Error: Please try again.";
+
+      return html;
     }
-  }
 
-  async function sendMessage() {
-    const input = document.getElementById('prompt');
-    const text = input.value.trim();
-    const currentImg = imgData;
-    if (!text && !currentImg) return;
+    async function askGroqAI(q, imageSrc) {
+      const apiKey = (localStorage.getItem("sravanthi_groq_key") || "").trim();
+      if (!apiKey) return "⚠️ Please enter and save your Groq API key first.";
 
-    const chat = document.getElementById('chat');
-    let userHtml = "";
-    if (currentImg) userHtml += `<img src="${currentImg}" style="max-width:120px;border-radius:6px;display:block;margin-bottom:5px;">`;
-    userHtml += (text || "Analyze this photo 📷");
-    chat.innerHTML += `<div class="msg user">${userHtml}</div>`;
+      const textPrompt = q || "Analyze this image clearly.";
+      const isTe = /[\u0C00-\u0C7F]/.test(textPrompt);
+      const isKo = /[\uAC00-\uD7AF]/.test(textPrompt);
+      const isJa = /[\u3040-\u30FF\u4E00-\u9FAF]/.test(textPrompt);
 
-    input.value = "";
-    imgData = null;
-    document.getElementById('preview').style.display = 'none';
-
-    const id = "m-" + Date.now();
-    chat.innerHTML += `<div class="msg ai" id="${id}">Thinking... ✨</div>`;
-    chat.scrollTop = chat.scrollHeight;
-
-    const reply = await askGroqAI(text, currentImg);
-    const formatted = reply
-      .replace(/```([\s\(\S\)]*?)```/g, '<pre style="background:#0f172a;padding:8px;border-radius:6px;overflow-x:auto;">$1</pre>')
-      .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
-      .replace(/\n/g, '<br>');
-    document.getElementById(id).innerHTML = formatted;
-    chat.scrollTop = chat.scrollHeight;
-  }
-</script>
-</body>
-</html>
+      let sys = "You are SRAVANTHI AI, a helpful assistant.";
+      if (isTe) sys += " CRITICAL: Reply in natural Telugu script.";
+      if (isKo) sys += " CRITICAL: Reply in natural Korean.";
+      if (isJa) sys += " CRITICAL: Reply in natural Japanese.";
+      sys += "\nCRITICAL ACCURACY RULES:\n" +
+        "1. Understand the user's true intent.\n" +
+        "2. Always answer in the exact language requested or used by the user.\n" +
+        "3. Never invent or guess names or facts.\n" +
+        "4. Give complete, well-structured answers.\n" +
+        "5. Lead with the direct answer.\n" +
+        "6. Use simple, everyday words.\n" +
+        "7. Use a compact Markdown table when comparing items.";
