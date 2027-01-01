@@ -5,159 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SRAVANTHI AI</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 12px;
-      font-family: sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      display: flex;
-      justify-content: center;
-    }
-    .box {
-      width: 100%;
-      max-width: 720px;
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 14px;
-    }
-    h2 {
-      text-align: center;
-      color: #38bdf8;
-      margin: 4px 0 12px;
-    }
-    .key-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .key-bar input {
-      flex: 1;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-    }
-    .key-bar button {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 8px;
-      background: #16a34a;
-      color: #ffffff;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    #chat {
-      height: 360px;
-      overflow-y: auto;
-      background: #0f172a;
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 10px;
-    }
-    .msg {
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      line-height: 1.5;
-      word-wrap: break-word;
-    }
-    .user {
-      background: #2563eb;
-      margin-left: 15%;
-    }
-    .ai {
-      background: #334155;
-      margin-right: 6%;
-    }
-    .ai table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 8px 0;
-      font-size: 14px;
-    }
-    .ai th, .ai td {
-      border: 1px solid #64748b;
-      padding: 6px 8px;
-      text-align: left;
-    }
-    .ai th {
-      background: #1e293b;
-    }
-    .ai h3, .ai h4 {
-      margin: 8px 0 4px;
-    }
-    .ai ul {
-      margin: 6px 0;
-      padding-left: 18px;
-    }
-    .ai pre {
-      background: #0f172a;
-      padding: 8px;
-      border-radius: 6px;
-      overflow-x: auto;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    input[type="text"] {
-      flex: 1;
-      min-width: 160px;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-    }
-    select, button.btn {
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: none;
-      color: #f8fafc;
-      cursor: pointer;
-    }
-    select {
-      background: #334155;
-    }
-    button.btn {
-      background: #38bdf8;
-      color: #0f172a;
-      font-weight: bold;
-    }
-    #preview {
-      max-width: 110px;
-      border-radius: 8px;
-      display: none;
-      margin-bottom: 8px;
-    }
-    .user img {
-      max-width: 140px;
-      display: block;
-      border-radius: 6px;
-      margin-bottom: 6px;
-    }
+    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 12px; display: flex; justify-content: center; }
+    .box { width: 100%; max-width: 720px; background: #1e293b; border-radius: 12px; padding: 14px; box-sizing: border-box; }
+    h2 { text-align: center; color: #38bdf8; margin: 4px 0 12px; }
+    .key-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .key-bar input { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+    .key-bar button { padding: 8px 12px; border: none; border-radius: 8px; background: #16a34a; color: #fff; font-weight: bold; cursor: pointer; }
+    #chat { height: 340px; overflow-y: auto; background: #0f172a; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .msg { margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; line-height: 1.5; word-wrap: break-word; }
+    .user { background: #2563eb; margin-left: 15%; }
+    .ai { background: #334155; margin-right: 6%; }
+    .ai table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+    .ai th, .ai td { border: 1px solid #64748b; padding: 6px 8px; text-align: left; }
+    .ai th { background: #1e293b; }
+    .ai h3, .ai h4 { margin: 8px 0 4px; }
+    .ai ul { margin: 6px 0; padding-left: 18px; }
+    .ai pre { background: #0f172a; padding: 8px; border-radius: 6px; overflow-x: auto; }
+    .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    input[type="text"] { flex: 1; min-width: 150px; padding: 9px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+    select, button.btn { padding: 8px 10px; border-radius: 8px; border: none; color: #f8fafc; cursor: pointer; }
+    select { background: #334155; }
+    button.btn { background: #38bdf8; color: #0f172a; font-weight: bold; }
+    #preview { max-width: 110px; display: none; border-radius: 8px; margin-bottom: 8px; }
   </style>
 </head>
 <body>
   <div class="box">
     <h2>✨ SRAVANTHI AI</h2>
-
     <div class="key-bar">
       <input type="password" id="groqKey" placeholder="Paste Groq API Key..." />
       <button type="button" id="saveBtn">Save Key</button>
     </div>
-
-    <div id="chat">
-      <div class="msg ai">Hello! I am SRAVANTHI AI. Ask me anything by text, voice 🎤, or photo 📷 in Telugu, English, Japanese, or Korean!</div>
-    </div>
-
-    <img id="preview" alt="Selected preview" />
-
+    <div id="chat"><div class="msg ai">Hello! I am SRAVANTHI AI. Ask me anything by text, voice 🎤, or photo 📷 in Telugu, English, Japanese, or Korean!</div></div>
+    <img id="preview" alt="preview" />
     <div class="controls">
       <select id="voiceLang">
         <option value="te-IN">తెలుగు</option>
@@ -174,90 +54,76 @@
   </div>
 
   <script>
-    const TEXT_MODEL = "openai/gpt-oss-20b";
-    const VISION_MODEL = "qwen/qwen3-vl-32b-instruct";
+    const keyBox = document.getElementById('groqKey');
+    keyBox.value = localStorage.getItem('sravanthi_groq_key') || "";
 
-    const keyBox = document.getElementById("groqKey");
-    keyBox.value = localStorage.getItem("sravanthi_groq_key") || "";
-
-    document.getElementById("saveBtn").addEventListener("click", () => {
+    document.getElementById('saveBtn').addEventListener('click', () => {
       const k = keyBox.value.trim();
-      if (!k) return alert("Please enter your Groq API key.");
-      localStorage.setItem("sravanthi_groq_key", k);
+      if (!k) return alert("Please enter Groq API Key!");
+      localStorage.setItem('sravanthi_groq_key', k);
       alert("✅ Groq Key Saved!");
     });
 
     let imgData = null;
 
-    document.getElementById("camBtn").addEventListener("click", () => {
-      document.getElementById("imgInput").click();
+    document.getElementById('camBtn').addEventListener('click', () => {
+      document.getElementById('imgInput').click();
     });
 
-    document.getElementById("imgInput").addEventListener("change", (e) => {
+    document.getElementById('imgInput').addEventListener('change', (e) => {
       const file = e.target.files.item(0);
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function () {
+      reader.onload = function() {
         const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement("canvas");
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
           const scale = Math.min(1, 800 / Math.max(img.width, img.height));
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          imgData = canvas.toDataURL("image/jpeg", 0.8);
-          const prev = document.getElementById("preview");
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          imgData = canvas.toDataURL('image/jpeg', 0.8);
+          const prev = document.getElementById('preview');
           prev.src = imgData;
-          prev.style.display = "block";
+          prev.style.display = 'block';
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
     });
 
-    document.getElementById("micBtn").addEventListener("click", () => {
+    document.getElementById('micBtn').addEventListener('click', () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert("Voice input is not supported in this browser.");
+      if (!SR) return alert("Voice not supported in this browser.");
       const rec = new SR();
-      rec.lang = document.getElementById("voiceLang").value;
-      rec.onresult = function (e) {
-        document.getElementById("prompt").value = e.results.item(0).item(0).transcript;
+      rec.lang = document.getElementById('voiceLang').value;
+      rec.onresult = function(e) {
+        document.getElementById('prompt').value = e.results.item(0).item(0).transcript;
         sendMessage();
       };
       rec.start();
     });
 
-    document.getElementById("sendBtn").addEventListener("click", sendMessage);
-    document.getElementById("prompt").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendMessage();
+    document.getElementById('sendBtn').addEventListener('click', sendMessage);
+    document.getElementById('prompt').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendMessage();
     });
 
     function escHtml(s) {
-      return String(s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
     function formatReply(text) {
       const inline = s => escHtml(s)
         .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
         .replace(/`([^`]+)`/g, "<code>$1</code>");
-
-      const splitRow = row => row
-        .trim()
-        .replace(/^\|+|\|+$/g, "")
-        .split("|")
-        .map(cell => cell.trim());
-
+      const splitRow = row => row.trim().replace(/^\|+|\|+$/g, "").split("|").map(c => c.trim());
       const lines = String(text || "").split("\n");
       let html = "";
       let i = 0;
 
       while (i < lines.length) {
         const line = lines.at(i).trim();
-
         if (line.startsWith("```")) {
           const codeLines = new Array();
           i++;
@@ -272,19 +138,13 @@
           lines.at(i + 1).trim().startsWith("|") &&
           lines.at(i + 1).includes("-")
         ) {
-          const headers = splitRow(line);
           html += "<table><thead><tr>";
-          headers.forEach(h => {
-            html += "<th>" + inline(h) + "</th>";
-          });
+          splitRow(line).forEach(h => { html += "<th>" + inline(h) + "</th>"; });
           html += "</tr></thead><tbody>";
           i += 2;
           while (i < lines.length && lines.at(i).trim().startsWith("|")) {
-            const cols = splitRow(lines.at(i));
             html += "<tr>";
-            cols.forEach(c => {
-              html += "<td>" + inline(c) + "</td>";
-            });
+            splitRow(lines.at(i)).forEach(c => { html += "<td>" + inline(c) + "</td>"; });
             html += "</tr>";
             i++;
           }
@@ -296,10 +156,7 @@
           html += "<h4>" + inline(line.slice(3)) + "</h4>";
         } else if (line.startsWith("- ") || line.startsWith("* ")) {
           html += "<ul>";
-          while (
-            i < lines.length &&
-            (lines.at(i).trim().startsWith("- ") || lines.at(i).trim().startsWith("* "))
-          ) {
+          while (i < lines.length && (lines.at(i).trim().startsWith("- ") || lines.at(i).trim().startsWith("* "))) {
             html += "<li>" + inline(lines.at(i).trim().slice(2)) + "</li>";
             i++;
           }
@@ -308,31 +165,117 @@
         } else if (line) {
           html += inline(line) + "<br>";
         }
-
         i++;
       }
-
       return html;
     }
 
     async function askGroqAI(q, imageSrc) {
-      const apiKey = (localStorage.getItem("sravanthi_groq_key") || "").trim();
-      if (!apiKey) return "⚠️ Please enter and save your Groq API key first.";
+      const apiKey = (localStorage.getItem('sravanthi_groq_key') || "").trim();
+      if (!apiKey) return "⚠️ Please save your Groq API Key first.";
 
-      const textPrompt = q || "Analyze this image clearly.";
+      const textPrompt = q || "Analyze this image.";
       const isTe = /[\u0C00-\u0C7F]/.test(textPrompt);
       const isKo = /[\uAC00-\uD7AF]/.test(textPrompt);
       const isJa = /[\u3040-\u30FF\u4E00-\u9FAF]/.test(textPrompt);
 
       let sys = "You are SRAVANTHI AI, a helpful assistant.";
-      if (isTe) sys += " CRITICAL: Reply in natural Telugu script.";
-      if (isKo) sys += " CRITICAL: Reply in natural Korean.";
-      if (isJa) sys += " CRITICAL: Reply in natural Japanese.";
+      if (isTe) sys += " CRITICAL: Reply in Telugu.";
+      if (isKo) sys += " CRITICAL: Reply in Korean.";
+      if (isJa) sys += " CRITICAL: Reply in Japanese.";
       sys += "\nCRITICAL ACCURACY RULES:\n" +
         "1. Understand the user's true intent.\n" +
-        "2. Always answer in the exact language requested or used by the user.\n" +
-        "3. Never invent or guess names or facts.\n" +
+        "2. Always answer in the exact language requested.\n" +
+        "3. Never invent or guess names.\n" +
         "4. Give complete, well-structured answers.\n" +
         "5. Lead with the direct answer.\n" +
         "6. Use simple, everyday words.\n" +
         "7. Use a compact Markdown table when comparing items.";
+
+      let userContent = textPrompt;
+      let selectedModel = "openai/gpt-oss-20b";
+
+      if (imageSrc) {
+        selectedModel = "qwen/qwen3-vl-32b-instruct";
+        userContent = new Array(
+          { type: "text", text: textPrompt },
+          { type: "image_url", image_url: { url: imageSrc } }
+        );
+      }
+
+      try {
+        const host = new Array("api", "groq", "com").join(".");
+        const url = "https://" + host + "/openai/v1/chat/completions";
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + apiKey,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: selectedModel,
+            messages: new Array(
+              { role: "system", content: sys },
+              { role: "user", content: userContent }
+            ),
+            temperature: 0.35,
+            frequency_penalty: 0.35,
+            reasoning_effort: "low",
+            max_tokens: 2500
+          })
+        });
+        const data = await res.json();
+        const choice = data && data.choices ? data.choices.at(0) : null;
+        if (choice && choice.message && choice.message.content) {
+          return choice.message.content;
+        }
+        if (data && data.error && data.error.message) {
+          return "⚠️ Error: " + data.error.message;
+        }
+        return "⚠️ No reply received.";
+      } catch (e) {
+        return "⚠️ Network Error: Please try again.";
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('prompt');
+      const text = input.value.trim();
+      const currentImg = imgData;
+      if (!text && !currentImg) return;
+
+      const chat = document.getElementById('chat');
+      const userDiv = document.createElement('div');
+      userDiv.className = 'msg user';
+      if (currentImg) {
+        const im = document.createElement('img');
+        im.src = currentImg;
+        im.style.maxWidth = '140px';
+        im.style.display = 'block';
+        im.style.borderRadius = '6px';
+        im.style.marginBottom = '6px';
+        userDiv.appendChild(im);
+      }
+      const span = document.createElement('span');
+      span.textContent = text || "Analyze this image.";
+      userDiv.appendChild(span);
+      chat.appendChild(userDiv);
+
+      input.value = "";
+      imgData = null;
+      document.getElementById('imgInput').value = "";
+      document.getElementById('preview').style.display = 'none';
+
+      const aiDiv = document.createElement('div');
+      aiDiv.className = 'msg ai';
+      aiDiv.textContent = "Thinking...";
+      chat.appendChild(aiDiv);
+      chat.scrollTop = chat.scrollHeight;
+
+      const reply = await askGroqAI(text, currentImg);
+      aiDiv.innerHTML = formatReply(reply);
+      chat.scrollTop = chat.scrollHeight;
+    }
+  </script>
+</body>
+</html>
