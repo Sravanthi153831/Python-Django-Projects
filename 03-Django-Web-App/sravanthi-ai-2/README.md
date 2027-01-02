@@ -40,4 +40,5 @@ Render Deployment Settings
 • Environment Variable: GEMINI_API_KEY
 
 ## Project Status
-https://sravanthi-ai-2.onrender.com
+Application:https://sravanthi-ai-2.onrender.com
+  Project Status: Live & Deployed ✅
