@@ -38,3 +38,6 @@ Render Deployment Settings
 • Build Command: pip install -r requirements.txt
 • Start Command: gunicorn config.wsgi:application
 • Environment Variable: GEMINI_API_KEY
+
+## Project Status
+https://sravanthi-ai-2.onrender.com
